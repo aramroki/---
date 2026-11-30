@@ -1,0 +1,17 @@
+[Unit]
+Description=StepSignal Telegram bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Замените путь и пользователя на свои.
+User=aramr
+WorkingDirectory=/home/aramr/StepSignal
+Environment=PATH=/home/aramr/StepSignal/.venv/bin
+ExecStart=/home/aramr/StepSignal/.venv/bin/python -m stepsignal.bot
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.pytest_cache/
+.ruff_cache/
+logs/
+data/archive/*.csv
+data/settlements.sqlite
+data/stepsignal.sqlite
+data/results/

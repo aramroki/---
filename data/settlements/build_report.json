@@ -1,0 +1,108 @@
+{
+  "total": 16764,
+  "by_source": {
+    "geonames": 6375,
+    "osm": 10389
+  },
+  "by_region": [
+    [
+      "не указана",
+      2556
+    ],
+    [
+      "Turkistan",
+      1403
+    ],
+    [
+      "North Kazakhstan",
+      1204
+    ],
+    [
+      "West Kazakhstan",
+      1176
+    ],
+    [
+      "Aqmola",
+      1131
+    ],
+    [
+      "Aktobe",
+      963
+    ],
+    [
+      "Kostanay",
+      962
+    ],
+    [
+      "Karaganda",
+      923
+    ],
+    [
+      "East Kazakhstan",
+      915
+    ],
+    [
+      "Abai Region",
+      887
+    ],
+    [
+      "Pavlodar Region",
+      818
+    ],
+    [
+      "Almaty Region",
+      758
+    ],
+    [
+      "Zhambyl",
+      669
+    ],
+    [
+      "Kyzylorda",
+      657
+    ],
+    [
+      "Zhetysu Region",
+      644
+    ],
+    [
+      "Atyrau Oblisi",
+      636
+    ],
+    [
+      "Ulytau Region",
+      184
+    ],
+    [
+      "Mangystau",
+      161
+    ],
+    [
+      "Shymkent",
+      52
+    ],
+    [
+      "Almaty",
+      43
+    ],
+    [
+      "Astana",
+      18
+    ],
+    [
+      "Baikonur",
+      4
+    ]
+  ],
+  "by_place": {
+    "city": 131,
+    "hamlet": 2433,
+    "town": 255,
+    "village": 13945
+  },
+  "missing_name_ru": 4526,
+  "missing_name_kk": 7985,
+  "missing_region": 2556,
+  "missing_district": 16699,
+  "missing_population": 393
+}

@@ -1,0 +1,28 @@
+# Секреты
+.env
+*.env
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Генерируемые данные и результаты
+data/settlements.sqlite
+data/stepsignal.sqlite
+data/calibrated_params.json
+data/sources/
+data/archive/*.csv
+data/results/
+*.log
+logs/
+
+# Системные файлы
+.DS_Store
+Thumbs.db

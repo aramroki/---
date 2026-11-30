@@ -1,0 +1,87 @@
+# Чек-лист: бот работает всегда, без домашнего ПК
+
+Этот документ — пошаговый план для одного варианта: **Telegram-бот в облаке**.
+Веб-сайт не нужен: Telegram подключается к Bot API сам, входящие порты открывать не надо.
+
+## 0. Что нужно заранее
+
+1. Репозиторий на GitHub/GitLab (публичный или с deploy key).
+2. `BOT_TOKEN` от [@BotFather](https://t.me/BotFather).
+3. `FIRMS_MAP_KEY` от [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/api/map_key/).
+4. Локально построенная `data/settlements.sqlite` (или готовность построить её на сервере).
+
+## 1. Сервер
+
+Вариант A — Oracle Cloud Always Free (бесплатно постоянно):
+
+- зарегистрироваться, создать VM `VM.Standard.A1.Flex` (ARM), Ubuntu, **2 OCPU / 12 ГБ**
+  (актуальные лимиты 2026 года сверены с [официальной документацией](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm));
+- если пишет «out of host capacity» — попробовать другой availability domain или позже;
+- на выходе: IP-адрес и SSH-ключ.
+
+Вариант B — любой маленький VPS (Hetzner/Timeweb/AWS Lightsail): согласовать цену заранее.
+
+## 2. Первый запуск на сервере
+
+```bash
+sudo apt update && sudo apt install -y docker.io docker-compose-plugin git
+git clone <URL_вашего_репозитория> StepSignal
+cd StepSignal
+cp .env.example .env
+nano .env          # вставить BOT_TOKEN и FIRMS_MAP_KEY
+python3 scripts/build_settlements.py
+sudo docker compose up -d --build
+sudo docker compose ps
+sudo docker compose logs -f bot
+```
+
+Если строить базу на сервере не хочется, скопируй её с ПК:
+
+```powershell
+scp data\settlements.sqlite user@SERVER_IP:~/StepSignal/data/
+```
+
+## 3. Проверка
+
+1. Написать боту `/start`, `/about`, `/search`, `/my` — должен ответить.
+2. `python scripts/healthcheck.py` внутри контейнера:
+   `sudo docker compose exec bot python scripts/healthcheck.py`.
+3. В логах не должно быть `CRITICAL`, токенов и ключей.
+4. `docker compose restart` — бот поднимается снова.
+
+## 4. Обновление
+
+```bash
+cd StepSignal
+git pull
+sudo docker compose up -d --build
+```
+
+`restart: unless-stopped` поднимает контейнер после перезагрузки сервера.
+
+## 5. Мониторинг
+
+- `sudo docker compose logs --tail=200 bot`
+- раз в час в логах счётчики `HealthSnapshot`
+- `python scripts/load_test.py` — локальная нагрузка, не замер Telegram
+
+## 6. Расширение охвата сёл
+
+Если в базе нет нужного аула:
+
+1. через `/coords` в боте — для одного места;
+2. или пакетно: подготовить CSV с колонками `name,lat,lon` (и опционально
+   `name_ru,name_kk,region,district,place,population`) и выполнить:
+
+```bash
+python scripts/merge_settlements.py data/missing_villages.csv
+```
+
+Координаты берутся только из CSV; скрипт не придумывает названия и не трогает
+существующие записи OSM/GeoNames.
+
+## 7. Честно про точность
+
+Бот работает по всей стране для мест из базы и заданных координат, но
+**проверенная точность не заявлена**, пока нет архива FIRMS, пилотных мест
+и размеченной истины. См. `README.md` → «Честность охвата».

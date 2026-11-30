@@ -1,0 +1,13 @@
+services:
+  bot:
+    build: .
+    image: stepsignal:latest
+    container_name: stepsignal-bot
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    environment:
+      LOG_FILE: logs/stepsignal.log

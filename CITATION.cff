@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: СтепьСигнал — персональные оповещения о степных пожарах в Казахстане
+message: "При использовании проекта укажите авторов и год 2026."
+version: 0.1.0
+year: 2026
+license: MIT
+authors:
+  - family-names: Aitkhozhin
+    given-names: Amir
+  - family-names: Matveev
+    given-names: Artem
+keywords:
+  - Kazakhstan
+  - wildfire
+  - early warning
+  - Telegram bot
+  - NASA FIRMS
+abstract: >-
+  Telegram-бот персональных оповещений о степных пожарах на территории
+  Казахстана. Дополнение к официальной рассылке 112, а не её замена.
+# repository-code: укажите URL репозитория после публикации на GitHub/GitLab.

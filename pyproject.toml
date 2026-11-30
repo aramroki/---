@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stepsignal"
+version = "0.1.0"
+description = "Персональные оповещения о степных пожарах в Казахстане (дополнение к 112)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Aitkhozhin Amir" },
+  { name = "Matveev Artem" },
+]
+dependencies = [
+  "aiogram>=3.13",
+  "httpx>=0.27",
+  "SQLAlchemy>=2.0,<2.1",
+  "APScheduler>=3.10,<4",
+  "scikit-learn>=1.4",
+  "PyYAML>=6.0",
+  "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "ruff>=0.4",
+  "matplotlib>=3.8",
+  "pandas>=2.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["stepsignal*"]
+
+[tool.setuptools.package-data]
+stepsignal = ["i18n/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
