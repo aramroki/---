@@ -11,7 +11,7 @@ COPY scripts ./scripts
 COPY data ./data
 COPY data/industrial.yaml data/pilot.yaml ./defaults/
 
-RUN python -m pip install --no-cache-dir . && chmod +x scripts/entrypoint.sh
+RUN python -m pip install --no-cache-dir -e . && chmod +x scripts/entrypoint.sh
 
 # .env НЕ копируется в образ: секреты передаются через env_file в compose.
 HEALTHCHECK --interval=5m --timeout=10s --start-period=60s --retries=3 \
