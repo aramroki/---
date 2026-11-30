@@ -115,6 +115,27 @@ scp data\settlements.sqlite user@SERVER_IP:~/StepSignal/data/
 > Но карта нужна всегда, а внешний IP и трафик сверх квоты могут дать маленький счет.
 > Поставь Budget alert на $1 в консоли Google, чтобы не получить сюрприз.
 
+### Рекомендуемый платный VPS: VDSina
+
+По данным сайта на октябрь 2026: тариф **Standard 1 vCPU / 2 ГБ / 50 ГБ NVMe**
+стоит около **600 ₽/мес** (посуточно ~20 ₽/день). Этого хватает с запасом.
+
+1. Зарегистрируйся на `https://vdsina.ru`.
+2. Пополни баланс хотя бы на 600–700 ₽.
+3. Создай VPS: **Standard 1/2/50**, OS **Ubuntu 22.04/24.04**, локация Россия или Нидерланды.
+4. В панели после создания покажут **IP** и **пароль root**.
+5. Подключись из PowerShell: `ssh root@IP` (введи пароль).
+6. Выполни те же команды:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aramroki/---/main/deploy/oracle_setup.sh -o setup.sh
+bash setup.sh
+```
+
+Скрипт сам определит, что ты `root`, и не будет вызывать `sudo`.
+
+Если карта не проходит — попробуй Timeweb или Hetzner (CX23, около €4–5/мес).
+
 Скрипт `deploy/oracle_setup.sh` работает и на Oracle (`ubuntu` + sudo), и на VPS с `root`
 (сам определяет нужен ли `sudo`).
 
