@@ -23,14 +23,27 @@
 
 ## 2. Первый запуск на сервере
 
+Одной командой (скрипт сам поставит Docker, клонирует репозиторий и создаст `.env`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aramroki/---/main/deploy/oracle_setup.sh -o setup.sh
+bash setup.sh
+```
+
+Скрипт на первом запуске создаст `.env` и попросит заполнить его. После этого запусти
+`bash setup.sh` второй раз — он построит базу и поднимет бота.
+
+Если хочешь делать вручную:
+
 ```bash
 sudo apt update && sudo apt install -y docker.io docker-compose-plugin git
-git clone <URL_вашего_репозитория> StepSignal
+git clone https://github.com/aramroki/--- StepSignal
 cd StepSignal
 cp .env.example .env
 nano .env          # вставить BOT_TOKEN и FIRMS_MAP_KEY
-python3 scripts/build_settlements.py
-sudo docker compose up -d --build
+sudo docker compose build
+sudo docker compose run --rm bot python scripts/build_settlements.py
+sudo docker compose up -d
 sudo docker compose ps
 sudo docker compose logs -f bot
 ```
