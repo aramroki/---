@@ -71,6 +71,28 @@ scp data\settlements.sqlite user@SERVER_IP:~/StepSignal/data/
 | VPS Timeweb / VDSina / Hetzner / Lightsail | проще всего, предсказуемо | платно (~200–400 ₽/мес или несколько $) |
 | Render / Fly / Vercel | деплой как сервис | бесплатные планы засыпают — боту это плохо |
 
+### Google Cloud пошагово
+
+1. Открой `https://console.cloud.google.com`, войди через Google-аккаунт.
+2. Выбери/создай проект, например `stepsignal`.
+3. **Billing → Link a billing account.** Если аккаунта нет — оформи Free Trial
+   ($300 на 90 дней, нужна карта).
+4. **Billing → Budgets & alerts → Create budget**: лимит `$1`, уведомления на 50% и 100%.
+   Это защитит от сюрпризов.
+5. **Compute Engine → VM instances → Create instance**:
+   - Name: `stepsignal-bot`
+   - Region: `us-central1` (Iowa) — только `us-central1`, `us-west1`, `us-east1` бесплатны;
+   - Machine type: **e2-micro** (0.25 vCPU, 1 ГБ);
+   - Boot disk: Ubuntu 22.04/24.04, **30 GB Standard persistent disk**;
+   - Firewall: галочки HTTP/HTTPS **не нужны**;
+   - SSH key: можно добавить свой публичный ключ или позже нажать кнопку **SSH** в списке VM.
+6. Нажми **Create**, дождись зелёного статуса.
+7. В списке VM нажми **SSH** — откроется терминал браузера.
+8. Выполни те же команды, что и в разделе 2 (`curl ... setup.sh`, затем `nano .env`, затем снова `bash setup.sh`).
+
+**Важно:** не резервируй статический IP — он платный. Эфемерного IP достаточно,
+потому что бот только исходит в интернет, а не принимает подключения.
+
 > **Про Google отдельно:** $300 и 90 дней — это пробный период, он закончится.
 > Бесплатный `e2-micro` остается и после него, если billing-аккаунт активен и вы в лимитах.
 > Но карта нужна всегда, а внешний IP и трафик сверх квоты могут дать маленький счет.
