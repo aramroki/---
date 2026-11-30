@@ -45,6 +45,7 @@ Telegram-бот, который присылает жителю персонал
 реальных сёл пакетно: `python scripts/merge_settlements.py data/missing_villages.csv`.
 
 Пошаговый вывод бота в облако (чтобы не зависеть от домашнего ПК) — `docs/GO_LIVE.md`.
+Вариант с Fly.io (Docker-воркер + том для SQLite) — `docs/FLY_IO.md`.
 
 ## Требования
 

@@ -1,0 +1,29 @@
+# СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
+# Fly.io: один фоновый worker без входящего порта (бот только исходит в Telegram).
+
+app = "stepsignal"
+primary_region = "fra"
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  LOG_LEVEL = "INFO"
+  LOG_FILE = "logs/stepsignal.log"
+  POLL_MINUTES = "20"
+
+[processes]
+  bot = "python -m stepsignal.bot"
+
+[[vm]]
+  processes = ["bot"]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"
+
+# Том монтируется поверх /app/data — entrypoint восстановит YAML-конфиги.
+[[mounts]]
+  source = "stepsignal_data"
+  destination = "/app/data"
