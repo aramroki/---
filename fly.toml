@@ -1,7 +1,7 @@
 # СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
 # Fly.io: один фоновый worker без входящего порта (бот только исходит в Telegram).
 
-app = "stepsignal"
+app = "stepsignal-aramroki"
 primary_region = "fra"
 kill_signal = "SIGTERM"
 kill_timeout = 30
