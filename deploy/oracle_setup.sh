@@ -7,10 +7,19 @@ set -euo pipefail
 REPO_URL="https://github.com/aramroki/---"
 APP_DIR="${HOME}/StepSignal"
 
+# На Oracle сервер заходит пользователь ubuntu (нужен sudo), на дешёвом VPS часто root.
+if [ "$(id -u)" -eq 0 ]; then
+  SUDO=""
+else
+  SUDO="sudo"
+fi
+
 echo "==> 1. Установка Docker и git"
-sudo apt update -y
-sudo apt install -y docker.io docker-compose-plugin git
-sudo usermod -aG docker "$USER" || true
+$SUDO apt update -y
+$SUDO apt install -y docker.io docker-compose-plugin git
+if [ -n "${SUDO}" ]; then
+  $SUDO usermod -aG docker "$USER" || true
+fi
 
 echo "==> 2. Клонирование/обновление репозитория"
 if [ -d "${APP_DIR}/.git" ]; then
@@ -37,21 +46,21 @@ if grep -q "PLACEHOLDER_REPLACE_ME" .env; then
 fi
 
 echo "==> 4. Сборка образа"
-sudo docker compose build
+$SUDO docker compose build
 
 echo "==> 5. База населённых пунктов"
 if [ ! -f data/settlements.sqlite ]; then
   echo "База не найдена — строим из OSM и GeoNames (это может занять несколько минут)..."
-  sudo docker compose run --rm bot python scripts/build_settlements.py
+  $SUDO docker compose run --rm bot python scripts/build_settlements.py
 else
   echo "База уже есть, пропускаем построение."
 fi
 
 echo "==> 6. Запуск бота"
-sudo docker compose up -d
-sudo docker compose ps
+$SUDO docker compose up -d
+$SUDO docker compose ps
 
 echo "==> Готово. Логи:"
-echo "  sudo docker compose logs -f bot"
+echo "  $SUDO docker compose logs -f bot"
 echo "Проверка здоровья:"
-echo "  sudo docker compose exec bot python scripts/healthcheck.py"
+echo "  $SUDO docker compose exec bot python scripts/healthcheck.py"

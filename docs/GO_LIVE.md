@@ -60,6 +60,23 @@ sudo docker compose logs -f bot
 scp data\settlements.sqlite user@SERVER_IP:~/StepSignal/data/
 ```
 
+## Другие варианты сервера
+
+Если Oracle не подходит:
+
+| Вариант | Плюсы | Минусы |
+| --- | --- | --- |
+| Oracle Cloud Always Free | 2 OCPU / 12 ГБ, бесплатно постоянно | нужна карта, иногда нет мощности |
+| Google Cloud Free Tier | 1 `e2-micro` бесплатно постоянно | всего 1 ГБ ОЗУ, только регионы США, карта обязательна |
+| VPS Timeweb / VDSina / Hetzner / Lightsail | проще всего, предсказуемо | платно (~200–400 ₽/мес или несколько $) |
+| Render / Fly / Vercel | деплой как сервис | бесплатные планы засыпают — боту это плохо |
+
+Скрипт `deploy/oracle_setup.sh` работает и на Oracle (`ubuntu` + sudo), и на VPS с `root`
+(сам определяет нужен ли `sudo`).
+
+Для Google Cloud: регион `us-central1` / `us-west1` / `us-east1`, тип `e2-micro`,
+Ubuntu. Дальше те же команды из раздела 2.
+
 ## 3. Проверка
 
 1. Написать боту `/start`, `/about`, `/search`, `/my` — должен ответить.
