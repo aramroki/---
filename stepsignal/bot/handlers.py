@@ -4,17 +4,26 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from io import BytesIO
 from typing import Any
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, Message, ReplyKeyboardRemove
+from aiogram.types import CallbackQuery, InputFile, InputMediaPhoto, Message, ReplyKeyboardRemove
 
-from stepsignal.bot.helpers import answer, parse_coordinates, parse_radius, translator_for
+from stepsignal.bot.helpers import (
+    answer,
+    can_add_subscription,
+    parse_coordinates,
+    parse_radius,
+    translator_for,
+)
 from stepsignal.bot.keyboards import (
     language_keyboard,
     location_keyboard,
+    map_navigation_keyboard,
+    menu_keyboard,
     places_keyboard,
     radius_keyboard,
     subscriptions_keyboard,
@@ -22,9 +31,10 @@ from stepsignal.bot.keyboards import (
 from stepsignal.bot.states import BotStates
 from stepsignal.config import Settings
 from stepsignal.i18n.translator import Translator
+from stepsignal.maps import render_subscription_map
 from stepsignal.settlements.search import PlaceMatch, nearest_places, search_by_name
 from stepsignal.stats import format_stats, load_summaries
-from stepsignal.storage.repository import Repository
+from stepsignal.storage.repository import Repository, SubscriptionView
 
 router = Router()
 Dependencies = dict[str, Any]
@@ -88,7 +98,8 @@ async def cmd_start(
         )
         return
     t = translators.get(language, translators["ru"])
-    await answer(message, _note(t("start"), t), reply_markup=ReplyKeyboardRemove())
+    text = f"{t('start')}\n\n{t('menu_hint')}"
+    await answer(message, _note(text, t), reply_markup=menu_keyboard())
 
 
 @router.callback_query(F.data.startswith("lang:"))
@@ -106,8 +117,8 @@ async def callback_language(
     if callback.message is None:
         return
     t = translators[language]
-    text = f"{t('language_saved')}\n\n{t('start')}"
-    await answer(callback.message, _note(text, t), reply_markup=ReplyKeyboardRemove())
+    text = f"{t('language_saved')}\n\n{t('start')}\n\n{t('menu_hint')}"
+    await answer(callback.message, _note(text, t), reply_markup=menu_keyboard())
 
 
 @router.message(Command("lang"))
@@ -154,6 +165,75 @@ async def cmd_stats(
     t = _translator(message.chat.id, repo, translators)
     summaries = load_summaries(settings.stats_summary_path)
     await answer(message, _note(format_stats(summaries, t), t))
+
+
+@router.message(Command("map"))
+async def cmd_map(
+    message: Message,
+    repo: Repository,
+    translators: dict[str, Translator],
+) -> None:
+    """Показать карту первой подписки."""
+    subscriptions = repo.list_subscriptions(message.chat.id)
+    t = _translator(message.chat.id, repo, translators)
+    if not subscriptions:
+        await answer(message, _note(t("map_empty"), t))
+        return
+    await _send_map(message, 0, subscriptions, t)
+
+
+def _map_content(
+    item: SubscriptionView, index: int, total: int, t: Translator
+) -> tuple[bytes, str]:
+    """Подготовить PNG карты и подпись к ней."""
+    png = render_subscription_map(item.lat, item.lon, item.radius_km)
+    caption = t(
+        "map_title",
+        index=index + 1,
+        total=total,
+        name=item.name,
+        radius=item.radius_km,
+    )
+    return png, _note(caption, t)
+
+
+async def _send_map(
+    target: Message,
+    index: int,
+    subscriptions: list[SubscriptionView],
+    t: Translator,
+) -> None:
+    """Отправить карту с кнопками переключения."""
+    item = subscriptions[index]
+    png, caption = _map_content(item, index, len(subscriptions), t)
+    await target.answer_photo(
+        InputFile(BytesIO(png), filename="map.png"),
+        caption=caption,
+        reply_markup=map_navigation_keyboard(t, index, len(subscriptions)),
+    )
+
+
+@router.callback_query(F.data.startswith("map:"))
+async def callback_map(
+    callback: CallbackQuery,
+    repo: Repository,
+    translators: dict[str, Translator],
+) -> None:
+    """Переключиться на следующую/предыдущую карту подписки."""
+    await callback.answer()
+    if callback.message is None:
+        return
+    subscriptions = repo.list_subscriptions(callback.from_user.id)
+    if not subscriptions:
+        return
+    t = _translator(callback.from_user.id, repo, translators)
+    index = int((callback.data or "map:0").split(":", 1)[-1])
+    index = max(0, min(index, len(subscriptions) - 1))
+    png, caption = _map_content(subscriptions[index], index, len(subscriptions), t)
+    await callback.message.edit_media(
+        InputMediaPhoto(media=InputFile(BytesIO(png), filename="map.png"), caption=caption),
+        reply_markup=map_navigation_keyboard(t, index, len(subscriptions)),
+    )
 
 
 @router.message(Command("search"))
@@ -374,7 +454,7 @@ async def callback_radius(
         )
         return
     await _save_subscription(
-        callback.message, callback.from_user.id, state, repo, translators, radius
+        callback.message, callback.from_user.id, state, repo, translators, radius, settings
     )
 
 
@@ -398,7 +478,9 @@ async def process_custom_radius(
             ),
         )
         return
-    await _save_subscription(message, message.chat.id, state, repo, translators, radius)
+    await _save_subscription(
+        message, message.chat.id, state, repo, translators, radius, settings
+    )
 
 
 async def _save_subscription(
@@ -408,11 +490,21 @@ async def _save_subscription(
     repo: Repository,
     translators: dict[str, Translator],
     radius: int,
+    settings: Settings,
 ) -> None:
     """Записать подписку в базу и подтвердить пользователю."""
     data = await state.get_data()
     selected = data.get("selected")
     if not selected:
+        return
+    t = _translator(chat_id, repo, translators)
+    if not can_add_subscription(repo, chat_id, settings):
+        await state.clear()
+        await answer(
+            target,
+            _note(t("limit_reached", max=settings.max_subscriptions), t),
+            reply_markup=menu_keyboard(),
+        )
         return
     place = _place_from_dict(selected)
     repo.add_subscription(
@@ -424,11 +516,10 @@ async def _save_subscription(
         place_id=str(place.id) if place.id else None,
     )
     await state.clear()
-    t = _translator(chat_id, repo, translators)
     await answer(
         target,
         _note(t("subscribed", name=place.name, radius=radius), t),
-        reply_markup=ReplyKeyboardRemove(),
+        reply_markup=menu_keyboard(),
     )
 
 

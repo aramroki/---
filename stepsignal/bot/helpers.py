@@ -44,6 +44,11 @@ def parse_radius(text: str, settings: Settings) -> int | None:
     return radius
 
 
+def can_add_subscription(repo: Repository, chat_id: int, settings: Settings) -> bool:
+    """Не разрешать больше settings.max_subscriptions подписок."""
+    return len(repo.list_subscriptions(chat_id)) < settings.max_subscriptions
+
+
 def translator_for(
     repo: Repository,
     chat_id: int,

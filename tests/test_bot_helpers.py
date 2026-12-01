@@ -3,11 +3,18 @@
 
 from pathlib import Path
 
-from stepsignal.bot.helpers import parse_coordinates, parse_radius
-from stepsignal.bot.keyboards import language_keyboard, places_keyboard, radius_keyboard
+from stepsignal.bot.helpers import can_add_subscription, parse_coordinates, parse_radius
+from stepsignal.bot.keyboards import (
+    language_keyboard,
+    map_navigation_keyboard,
+    menu_keyboard,
+    places_keyboard,
+    radius_keyboard,
+)
 from stepsignal.config import Settings
 from stepsignal.i18n import Translator
 from stepsignal.settlements.search import PlaceMatch
+from stepsignal.storage import Repository
 
 
 def _settings() -> Settings:
@@ -63,3 +70,34 @@ def test_keyboards_contain_expected_buttons() -> None:
     markup = places_keyboard([place], t, include_exact=True)
     assert "Almaty" in markup.inline_keyboard[0][0].text
     assert markup.inline_keyboard[-1][0].callback_data == "exact:0"
+
+
+def test_menu_has_map_button() -> None:
+    """В постоянном меню есть /map и другие команды."""
+    texts = [button.text for row in menu_keyboard().keyboard for button in row]
+    assert "/map" in texts
+    assert "/my" in texts
+
+
+def test_map_navigation_buttons() -> None:
+    """На средней карте есть обе кнопки переключения."""
+    t = Translator.load_all()["ru"]
+    markup = map_navigation_keyboard(t, 1, 3)
+    assert [button.callback_data for button in markup.inline_keyboard[0]] == [
+        "map:0",
+        "map:2",
+    ]
+    assert map_navigation_keyboard(t, 0, 1).inline_keyboard == []
+
+
+def test_max_five_subscriptions(tmp_path: Path) -> None:
+    """Шестую подписку добавить нельзя."""
+    settings = _settings()
+    assert settings.max_subscriptions == 5
+    repo = Repository.from_url(f"sqlite:///{tmp_path.as_posix()}/bot.sqlite")
+    repo.ensure_user(1)
+    for index in range(5):
+        repo.add_subscription(
+            1, name=f"Место {index}", lat=50.0 + index, lon=80.0, radius_km=25
+        )
+    assert can_add_subscription(repo, 1, settings) is False

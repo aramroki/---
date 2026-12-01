@@ -43,6 +43,7 @@ class Settings:
     serious_distance_km: float = 10.0
     dedupe_hours: int = 6
     telegram_max_per_second: float = 30.0
+    max_subscriptions: int = 5
     default_radius_km: int = 25
     min_radius_km: int = 10
     max_radius_km: int = 50
@@ -95,6 +96,7 @@ class Settings:
             serious_distance_km=float(os.getenv("SERIOUS_DISTANCE_KM", "10")),
             dedupe_hours=int(os.getenv("DEDUPE_HOURS", "6")),
             telegram_max_per_second=float(os.getenv("TELEGRAM_MAX_PER_SECOND", "30")),
+            max_subscriptions=int(os.getenv("MAX_SUBSCRIPTIONS", "5")),
             default_radius_km=int(os.getenv("DEFAULT_RADIUS_KM", "25")),
             min_radius_km=int(os.getenv("MIN_RADIUS_KM", "10")),
             max_radius_km=int(os.getenv("MAX_RADIUS_KM", "50")),

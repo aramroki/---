@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "stepsignal"
-version = "0.1.0"
+version = "0.2.0"
 description = "Персональные оповещения о степных пожарах в Казахстане (дополнение к 112)"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -22,6 +22,7 @@ dependencies = [
   "scikit-learn>=1.4",
   "PyYAML>=6.0",
   "python-dotenv>=1.0",
+  "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]

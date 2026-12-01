@@ -88,3 +88,30 @@ def location_keyboard(t: Translator) -> ReplyKeyboardMarkup:
         resize_keyboard=True,
         one_time_keyboard=True,
     )
+
+
+def menu_keyboard() -> ReplyKeyboardMarkup:
+    """Постоянное меню команд внизу экрана Telegram."""
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text="/search"), KeyboardButton(text="/map")],
+            [KeyboardButton(text="/my"), KeyboardButton(text="/coords")],
+            [KeyboardButton(text="/lang"), KeyboardButton(text="/help")],
+        ],
+        resize_keyboard=True,
+        is_persistent=True,
+    )
+
+
+def map_navigation_keyboard(t: Translator, index: int, total: int) -> InlineKeyboardMarkup:
+    """Кнопки «предыдущая/следующая карта»."""
+    buttons: list[InlineKeyboardButton] = []
+    if index > 0:
+        buttons.append(
+            InlineKeyboardButton(text=t("map_prev"), callback_data=f"map:{index - 1}")
+        )
+    if index < total - 1:
+        buttons.append(
+            InlineKeyboardButton(text=t("map_next"), callback_data=f"map:{index + 1}")
+        )
+    return InlineKeyboardMarkup(inline_keyboard=[buttons] if buttons else [])
