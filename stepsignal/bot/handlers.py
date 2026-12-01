@@ -4,13 +4,18 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
-from io import BytesIO
 from typing import Any
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
-from aiogram.types import CallbackQuery, InputFile, InputMediaPhoto, Message, ReplyKeyboardRemove
+from aiogram.types import (
+    BufferedInputFile,
+    CallbackQuery,
+    InputMediaPhoto,
+    Message,
+    ReplyKeyboardRemove,
+)
 
 from stepsignal.bot.helpers import (
     answer,
@@ -207,7 +212,7 @@ async def _send_map(
     item = subscriptions[index]
     png, caption = _map_content(item, index, len(subscriptions), t)
     await target.answer_photo(
-        InputFile(BytesIO(png), filename="map.png"),
+        BufferedInputFile(png, filename="map.png"),
         caption=caption,
         reply_markup=map_navigation_keyboard(t, index, len(subscriptions)),
     )
@@ -231,7 +236,9 @@ async def callback_map(
     index = max(0, min(index, len(subscriptions) - 1))
     png, caption = _map_content(subscriptions[index], index, len(subscriptions), t)
     await callback.message.edit_media(
-        InputMediaPhoto(media=InputFile(BytesIO(png), filename="map.png"), caption=caption),
+        InputMediaPhoto(
+            media=BufferedInputFile(png, filename="map.png"), caption=caption
+        ),
         reply_markup=map_navigation_keyboard(t, index, len(subscriptions)),
     )
 
