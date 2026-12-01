@@ -9,9 +9,12 @@ from functools import partial
 from logging.handlers import RotatingFileHandler
 
 from aiogram import Bot, Dispatcher
+from aiogram.exceptions import TelegramAPIError
 from aiogram.fsm.storage.memory import MemoryStorage
+from aiogram.types import MenuButtonCommands
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
+from stepsignal.bot.commands import bot_commands
 from stepsignal.bot.handlers import router
 from stepsignal.bot.middleware import DependenciesMiddleware
 from stepsignal.bot.queue import BroadcastQueue
@@ -24,11 +27,25 @@ from stepsignal.storage import Repository
 LOG = logging.getLogger(__name__)
 
 
+async def _setup_menu(bot: Bot, translators: dict[str, Translator]) -> None:
+    """Включить синюю кнопку Menu со списком команд на RU/KZ."""
+    try:
+        await bot.set_chat_menu_button(menu_button=MenuButtonCommands())
+        for language, translator in translators.items():
+            await bot.set_my_commands(
+                commands=bot_commands(translator), language_code=language
+            )
+        LOG.info("Меню команд Telegram настроено")
+    except TelegramAPIError as exc:
+        LOG.warning("Не удалось настроить меню команд: %s", type(exc).__name__)
+
+
 async def run_bot(settings: Settings) -> None:
     """Собрать приложение и запустить polling."""
     repo = Repository.from_url(settings.database_url)
     translators = Translator.load_all()
     bot = Bot(token=settings.bot_token)
+    await _setup_menu(bot, translators)
     dispatcher = Dispatcher(storage=MemoryStorage())
     dispatcher.update.middleware(DependenciesMiddleware(repo, translators, settings))
     dispatcher.include_router(router)

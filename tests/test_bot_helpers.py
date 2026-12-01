@@ -3,6 +3,7 @@
 
 from pathlib import Path
 
+from stepsignal.bot.commands import bot_commands
 from stepsignal.bot.helpers import can_add_subscription, parse_coordinates, parse_radius
 from stepsignal.bot.keyboards import (
     language_keyboard,
@@ -88,6 +89,16 @@ def test_map_navigation_buttons() -> None:
         "map:2",
     ]
     assert map_navigation_keyboard(t, 0, 1).inline_keyboard == []
+
+
+def test_bot_command_menu_on_both_languages() -> None:
+    """Список для синей кнопки Menu содержит /map и описания на RU/KZ."""
+    for language in ("ru", "kk"):
+        commands = bot_commands(Translator.load_all()[language])
+        names = [command.command for command in commands]
+        assert "/start" not in names and "start" in names
+        assert "map" in names
+        assert all(command.description for command in commands)
 
 
 def test_max_five_subscriptions(tmp_path: Path) -> None:
