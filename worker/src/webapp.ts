@@ -10,14 +10,14 @@ export interface WebAppUser {
 const MAX_AGE_SECONDS = 86400;
 
 async function telegramSecretKey(botToken: string): Promise<ArrayBuffer> {
-  const tokenKey = await crypto.subtle.importKey(
+  const webAppDataKey = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(botToken),
+    new TextEncoder().encode('WebAppData'),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign'],
   );
-  return crypto.subtle.sign('HMAC', tokenKey, new TextEncoder().encode('WebAppData'));
+  return crypto.subtle.sign('HMAC', webAppDataKey, new TextEncoder().encode(botToken));
 }
 
 function toHex(buffer: ArrayBuffer): string {
@@ -33,6 +33,7 @@ export async function validateInitData(
   const received = params.get('hash');
   if (!received) throw new Error('Нет hash');
   params.delete('hash');
+  params.delete('signature');
 
   const checkString = [...params.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))

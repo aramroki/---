@@ -15,17 +15,17 @@ async function sign(params: Record<string, string>): Promise<string> {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
-  const tokenKey = await crypto.subtle.importKey(
+  const webAppDataKey = await crypto.subtle.importKey(
     'raw',
-    new TextEncoder().encode(TOKEN),
+    new TextEncoder().encode('WebAppData'),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign'],
   );
   const secret = await crypto.subtle.sign(
     'HMAC',
-    tokenKey,
-    new TextEncoder().encode('WebAppData'),
+    webAppDataKey,
+    new TextEncoder().encode(TOKEN),
   );
   const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(check));
@@ -45,6 +45,13 @@ test('правильная подпись initData проходит', async () =
   const user = await validateInitData(await sign(base()), TOKEN);
   assert.equal(user.id, 42);
   assert.equal(user.language_code, 'kk');
+});
+
+test('поле signature не ломает проверку', async () => {
+  const data = await sign(base());
+  const withSignature = `${data}&signature=test_ed25519_signature`;
+  const user = await validateInitData(withSignature, TOKEN);
+  assert.equal(user.id, 42);
 });
 
 test('битая подпись отклоняется', async () => {
