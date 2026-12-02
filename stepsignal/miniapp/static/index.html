@@ -1,0 +1,128 @@
+<!doctype html>
+<!-- СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём. -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>СтепьСигнал — карта подписок</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    :root { color-scheme: light; --accent: #1565c0; --bg: #f5f7fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+           background: var(--bg); color: #1c2530; }
+    header { padding: 12px 16px; background: var(--accent); color: #fff; font-weight: 600; }
+    #map { height: 62vh; min-height: 360px; }
+    .panel { padding: 12px 16px 24px; }
+    .sub { display: flex; align-items: center; gap: 8px; padding: 10px; margin: 6px 0;
+           background: #fff; border-radius: 10px; box-shadow: 0 1px 3px #0002; cursor: pointer; }
+    .sub.active { outline: 2px solid var(--accent); }
+    .sub .grow { flex: 1; }
+    .sub small { color: #667; display: block; }
+    button { border: 0; border-radius: 8px; padding: 8px 12px; background: var(--accent);
+             color: #fff; font-weight: 600; cursor: pointer; }
+    button.danger { background: #c62828; }
+    .empty { padding: 20px; text-align: center; color: #667; }
+    footer { padding: 10px 16px 24px; font-size: 12px; color: #667; }
+  </style>
+</head>
+<body>
+  <header>СтепьСигнал · <span id="title-map">Карта подписок</span></header>
+  <div id="map"></div>
+  <div class="panel">
+    <button id="fit-all">Все подписки</button>
+    <div id="list"></div>
+  </div>
+  <footer>Это не замена 112. При опасности звоните 112. © OpenStreetMap contributors</footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const initData = window.Telegram?.WebApp?.initData || '';
+    window.Telegram?.WebApp?.ready();
+    window.Telegram?.WebApp?.expand();
+
+    const labels = {
+      ru: { map: 'Карта подписок', radius: 'радиус', empty: 'Подписок нет. Добавьте место через /search или /coords.',
+            all: 'Все подписки', delete: 'Удалить', km: 'км' },
+      kk: { map: 'Жазылым картасы', radius: 'радиус', empty: 'Жазылым жоқ. /search арқылы орын қосыңыз.',
+            all: 'Барлық жазылымдар', delete: 'Жою', km: 'км' }
+    };
+
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': initData,
+                   ...(options.headers || {}) }
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
+    }
+
+    const map = L.map('map').setView([48.5, 68], 4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    const layers = {};
+    let lang = 'ru';
+
+    function select(id) {
+      Object.entries(layers).forEach(([key, layer]) => {
+        layer.setStyle({ color: String(key) === String(id) ? '#0d47a1' : '#c62828' });
+      });
+      const item = layers[id];
+      if (item) map.flyTo(item.getLatLng(), Math.max(map.getZoom(), 9), { duration: 0.5 });
+    }
+
+    function render(data) {
+      lang = data.language === 'kk' ? 'kk' : 'ru';
+      const t = labels[lang];
+      document.getElementById('title-map').textContent = t.map;
+      document.getElementById('fit-all').textContent = t.all;
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      if (!data.subscriptions.length) {
+        list.innerHTML = '<div class="empty">' + t.empty + '</div>';
+        return;
+      }
+      const bounds = [];
+      data.subscriptions.forEach(sub => {
+        const circle = L.circle([sub.lat, sub.lon], {
+          radius: sub.radius_km * 1000, color: '#c62828', weight: 2, fillOpacity: 0.12
+        }).addTo(map).bindPopup(sub.name + ' · ' + sub.radius_km + ' ' + t.km);
+        layers[sub.id] = circle;
+        bounds.push([sub.lat, sub.lon]);
+
+        const row = document.createElement('div');
+        row.className = 'sub';
+        row.onclick = () => select(sub.id);
+        const info = document.createElement('div');
+        info.className = 'grow';
+        info.innerHTML = '<b>' + sub.name + '</b><small>' + t.radius + ': ' + sub.radius_km + ' ' + t.km + '</small>';
+        const del = document.createElement('button');
+        del.className = 'danger';
+        del.textContent = t.delete;
+        del.onclick = async (event) => {
+          event.stopPropagation();
+          await api('/api/subscriptions/' + sub.id + '/delete', { method: 'POST' });
+          map.removeLayer(circle);
+          delete layers[sub.id];
+          row.remove();
+        };
+        row.append(info, del);
+        list.append(row);
+      });
+      map.fitBounds(bounds, { padding: [40, 40], maxZoom: 11 });
+    }
+
+    document.getElementById('fit-all').onclick = () => {
+      const items = Object.values(layers);
+      if (items.length) map.fitBounds(L.featureGroup(items).getBounds(), { padding: [40, 40] });
+    };
+
+    api('/api/subscriptions').then(render).catch(error => {
+      document.getElementById('list').innerHTML = '<div class="empty">Ошибка: ' + error.message + '</div>';
+    });
+  </script>
+</body>
+</html>

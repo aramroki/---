@@ -15,7 +15,14 @@ kill_timeout = 30
   POLL_MINUTES = "20"
 
 [processes]
-  bot = "python -m stepsignal.bot"
+  bot = "python -m stepsignal.run_all"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = false
+  processes = ["bot"]
 
 [[vm]]
   processes = ["bot"]

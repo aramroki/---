@@ -49,6 +49,7 @@ class Settings:
     max_radius_km: int = 50
     log_level: str = "INFO"
     log_file: str = ""
+    miniapp_url: str = "https://stepsignal-aramroki.fly.dev/"
 
     @classmethod
     def from_env(cls, *, require_bot_token: bool = True) -> Settings:
@@ -102,4 +103,7 @@ class Settings:
             max_radius_km=int(os.getenv("MAX_RADIUS_KM", "50")),
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
             log_file=os.getenv("LOG_FILE", "").strip(),
+            miniapp_url=os.getenv(
+                "MINIAPP_URL", "https://stepsignal-aramroki.fly.dev/"
+            ).strip(),
         )
