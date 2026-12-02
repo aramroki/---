@@ -34,8 +34,10 @@ async function apiUser(request: Request, env: Env): Promise<{ id: number; langua
   const initData = request.headers.get('X-Telegram-Init-Data') || '';
   try {
     return await validateInitData(initData, env.BOT_TOKEN);
-  } catch {
-    throw new Error('invalid initData');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'invalid initData';
+    console.warn(`initData: ${message}, length=${initData.length}`);
+    throw error;
   }
 }
 
@@ -341,8 +343,11 @@ export default {
           language: user.language_code === 'kk' ? 'kk' : 'ru',
           subscriptions: rows,
         });
-      } catch {
-        return json({ error: 'unauthorized' }, 401);
+      } catch (error) {
+        return json(
+          { error: error instanceof Error ? error.message : 'unauthorized' },
+          401,
+        );
       }
     }
 
@@ -352,8 +357,11 @@ export default {
         const user = await apiUser(request, env);
         const ok = await deleteSubscription(env, user.id, Number(deleteMatch[1]));
         return json({ ok });
-      } catch {
-        return json({ error: 'unauthorized' }, 401);
+      } catch (error) {
+        return json(
+          { error: error instanceof Error ? error.message : 'unauthorized' },
+          401,
+        );
       }
     }
 

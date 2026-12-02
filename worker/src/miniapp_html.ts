@@ -47,10 +47,17 @@ var LABELS = {
 };
 function api(path, options) {
   options = options || {};
+  if (!initData) return Promise.reject(new Error('Нет initData — откройте приложение кнопкой Menu в Telegram'));
   var headers = { 'Content-Type':'application/json', 'X-Telegram-Init-Data':initData };
   return fetch(path, { method:options.method || 'GET', headers:headers }).then(function(r) {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
+    return r.json().then(function(body) {
+      if (!r.ok) {
+        var error = new Error('HTTP ' + r.status);
+        error.detail = body.error || '';
+        throw error;
+      }
+      return body;
+    });
   });
 }
 var map = L.map('map').setView([48.5, 68], 4);
@@ -112,7 +119,8 @@ document.getElementById('fit').onclick = function() {
   if (items.length) map.fitBounds(L.featureGroup(items).getBounds(), { padding:[40,40] });
 };
 api('/api/subscriptions').then(render).catch(function(e) {
-  document.getElementById('list').innerHTML = '<div class="empty">Ошибка: ' + e.message + '</div>';
+  var detail = e.detail ? (': ' + e.detail) : '';
+  document.getElementById('list').innerHTML = '<div class="empty">Ошибка: ' + e.message + detail + '</div>';
 });
 </script>
 </body>

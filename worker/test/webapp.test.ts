@@ -12,7 +12,7 @@ function toHex(buffer: ArrayBuffer): string {
 
 async function sign(params: Record<string, string>): Promise<string> {
   const check = Object.entries(params)
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
   const secret = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TOKEN));
