@@ -33,6 +33,20 @@ CREATE TABLE IF NOT EXISTS alerts (
 );
 CREATE INDEX IF NOT EXISTS idx_alerts_chat_cluster ON alerts(chat_id, cluster_id);
 
+CREATE TABLE IF NOT EXISTS weather_cache (
+  cache_key TEXT PRIMARY KEY,
+  payload TEXT NOT NULL,
+  fetched_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS industrial_sources (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  radius_km REAL NOT NULL DEFAULT 5,
+  description TEXT
+);
+
 CREATE TABLE IF NOT EXISTS settlements (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,

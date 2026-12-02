@@ -16,6 +16,7 @@ import {
 } from './db';
 import { langFromTelegram, note, t } from './i18n';
 import { placeKeyboard, radiusKeyboard, subscriptionsKeyboard } from './keyboards';
+import { runPoll } from './poll';
 import { nearestPlaces, parseCoordinates, parseRadius, searchPlaces } from './places';
 import { callTelegram, commandMenu, sendMessage } from './telegram';
 import type { Env, Language, MessageUpdate, Place } from './types';
@@ -335,5 +336,13 @@ export default {
       await handleCallback(env, update);
     }
     return json({ ok: true });
+  },
+
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env,
+    ctx: ExecutionContext,
+  ): Promise<void> {
+    ctx.waitUntil(runPoll(env));
   },
 };

@@ -7,6 +7,18 @@ export interface Env {
   WEBHOOK_SECRET: string;
   MINIAPP_URL?: string;
   FIRMS_MAP_KEY?: string;
+  FIRMS_BUFFER_KM?: string;
+  NIGHT_START_HOUR?: string;
+  NIGHT_END_HOUR?: string;
+  FIRMS_SOURCES?: string;
+  FIRMS_DAY_RANGE?: string;
+  CLUSTER_RADIUS_KM?: string;
+  WEATHER_CACHE_MINUTES?: string;
+  WIND_TOLERANCE_DEG?: string;
+  SERIOUS_FRP_MW?: string;
+  SERIOUS_WIND_KMH?: string;
+  SERIOUS_DISTANCE_KM?: string;
+  DEDUPE_HOURS?: string;
   DEFAULT_RADIUS_KM?: string;
   MAX_SUBSCRIPTIONS?: string;
   POLL_MINUTES?: string;
