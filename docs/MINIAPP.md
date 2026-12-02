@@ -44,6 +44,29 @@ curl https://stepsignal-aramroki.fly.dev/health
 
 Ожидаемый ответ: `{"ok":true}`.
 
+### Если браузер пишет ERR_NAME_NOT_RESOLVED
+
+Это локальный DNS-провайдер не знает `*.fly.dev`, а не ошибка приложения.
+Проверка через публичный DNS должна дать IP:
+
+```powershell
+nslookup stepsignal-aramroki.fly.dev 8.8.8.8
+```
+
+Лечение: поставить публичный DNS на устройстве или роутере — `8.8.8.8` и `1.1.1.1`,
+затем `ipconfig /flushdns`. На телефоне: Wi-Fi → настройка сети → DNS вручную.
+Проверка, что сервис жив, независимо от DNS:
+
+```powershell
+curl.exe -k --resolve stepsignal-aramroki.fly.dev:443:66.241.125.116 https://stepsignal-aramroki.fly.dev/health
+```
+
+Должно вернуть `{"ok":true}`.
+
+IP-адреса выделяются один раз командами:
+`fly ips allocate-v4 --shared --app stepsignal-aramroki` и
+`fly ips allocate-v6 --app stepsignal-aramroki`.
+
 ## Ограничения
 
 - Это карта подписок, а не карта пожаров в реальном времени.
