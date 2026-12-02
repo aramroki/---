@@ -30,11 +30,13 @@ export async function sendMessage(
   chatId: number,
   text: string,
   replyMarkup?: Record<string, unknown>,
+  extra: Record<string, unknown> = {},
 ): Promise<void> {
   await callTelegram(env.BOT_TOKEN, 'sendMessage', {
     chat_id: chatId,
     text,
     ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    ...extra,
   });
 }
 

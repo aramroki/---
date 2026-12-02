@@ -1,6 +1,7 @@
 // СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
 // Cloudflare Worker: Telegram webhook, поиск мест и подписки в D1.
 
+import { parseCommand } from './commands';
 import {
   addSubscription,
   clearState,
@@ -99,31 +100,30 @@ async function handleCommand(
   fromLanguage: string | undefined,
   rawText: string,
 ): Promise<void> {
-  const [rawCommand, ...args] = rawText.trim().split(/\s+/);
-  const command = (rawCommand || '').split('@')[0].toLowerCase();
+  const { command, args } = parseCommand(rawText);
   const language = await languageOf(env, chatId, fromLanguage);
 
   switch (command) {
-    case '/start':
+    case 'start':
       await sendMessage(env, chatId, note(language, t(language, 'start')), commandMenu());
       break;
-    case '/help':
+    case 'help':
       await answer(env, chatId, language, t(language, 'help'));
       break;
-    case '/about':
+    case 'about':
       await answer(env, chatId, language, t(language, 'about'));
       break;
-    case '/stats':
+    case 'stats':
       await answer(env, chatId, language, t(language, 'stats_no_data'));
       break;
-    case '/my':
+    case 'my':
       await showMy(env, chatId, language);
       break;
-    case '/stop':
+    case 'stop':
       await deleteUser(env, chatId);
       await answer(env, chatId, language, t(language, 'stopped'));
       break;
-    case '/lang': {
+    case 'lang': {
       const requested = (args[0] || '').toLowerCase();
       if (requested === 'ru' || requested === 'kk') {
         await setLanguage(env, chatId, requested);
@@ -140,22 +140,26 @@ async function handleCommand(
       });
       break;
     }
-    case '/map': {
+    case 'map': {
       const url = env.MINIAPP_URL;
-      await answer(
+      const text = url
+        ? t(language, 'map_link', { url })
+        : 'Mini App пока не настроен';
+      await sendMessage(
         env,
         chatId,
-        language,
-        url ? t(language, 'map_link', { url }) : 'Mini App пока не настроен',
+        note(language, text),
+        undefined,
+        { disable_web_page_preview: true },
       );
       break;
     }
-    case '/search':
+    case 'search':
       await setState(env, chatId, 'waiting_search');
       await answer(env, chatId, language, t(language, 'search_prompt'));
       break;
-    case '/coords':
-    case '/location':
+    case 'coords':
+    case 'location':
       await setState(env, chatId, 'waiting_coords');
       await answer(env, chatId, language, t(language, 'coords_prompt'));
       break;
