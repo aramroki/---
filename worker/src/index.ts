@@ -142,14 +142,19 @@ async function handleCommand(
     }
     case 'map': {
       const url = env.MINIAPP_URL;
-      const text = url
-        ? t(language, 'map_link', { url })
-        : 'Mini App пока не настроен';
+      if (!url) {
+        await answer(env, chatId, language, 'Mini App пока не настроен');
+        break;
+      }
       await sendMessage(
         env,
         chatId,
-        note(language, text),
-        undefined,
+        note(language, t(language, 'map_link')),
+        {
+          inline_keyboard: [
+            [{ text: t(language, 'map_button'), web_app: { url } }],
+          ],
+        },
         { disable_web_page_preview: true },
       );
       break;
