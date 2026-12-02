@@ -18,6 +18,23 @@ export interface TelegramUser {
   language_code?: string;
 }
 
+export interface Place {
+  id: number;
+  name: string;
+  name_ru: string | null;
+  name_kk: string | null;
+  lat: number;
+  lon: number;
+  region: string | null;
+  district: string | null;
+  place: string;
+}
+
+export interface UserState {
+  state: string;
+  data: Record<string, unknown>;
+}
+
 export interface Subscription {
   id: number;
   name: string;

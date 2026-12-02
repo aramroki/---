@@ -1,5 +1,5 @@
 // СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
-// Минимальные тексты для первого этапа порта.
+// Тексты интерфейса Worker на RU/KZ.
 
 import type { Language } from './types';
 
@@ -7,7 +7,7 @@ const TEXTS: Record<Language, Record<string, string>> = {
   ru: {
     disclaimer: 'Это не замена 112. При опасности звоните 112.',
     start: 'Привет! Я «СтепьСигнал». Пришлю оповещение, если пожар рядом и ветер несёт огонь к вашему месту.',
-    help: 'Команды: /start, /search, /my, /map, /coords, /lang, /stats, /about, /stop',
+    help: 'Команды: /search, /location, /coords, /my, /map, /lang, /stats, /about, /stop',
     about: '«СтепьСигнал» — дополнение к 112. Авторы: Айтхожин Амир, Матвеев Артём. 2026, Казахстан. MIT.',
     my_empty: 'У вас пока нет подписок.',
     my_title: 'Ваши подписки ({count}):',
@@ -17,11 +17,28 @@ const TEXTS: Record<Language, Record<string, string>> = {
     language_saved: 'Язык сохранён.',
     unknown: 'Не понял команду. Напишите /help.',
     map_link: 'Интерактивная карта подписок: {url}',
+    search_prompt: 'Введите название населённого пункта на русском или казахском:',
+    search_no_results: 'Ничего не нашёл. Попробуйте /coords.',
+    search_choose: 'Нашёл {count} вариантов. Выберите место:',
+    more_results: 'Показаны первые 10 совпадений.',
+    coords_prompt: 'Введите широту и долготу, например: 50.12 71.43',
+    coords_invalid: 'Нужны два числа: широта (-90…90) и долгота (-180…180).',
+    place_choose: 'Выберите место для подписки:',
+    exact_point: 'Именно эта точка',
+    radius_prompt: 'Радиус для «{name}» (по умолчанию {default} км):',
+    radius_custom_prompt: 'Введите радиус от 10 до 50 км целым числом:',
+    radius_invalid: 'Радиус — целое число от 10 до 50 км.',
+    subscribed: 'Готово! «{name}», радиус {radius} км.',
+    limit_reached: 'Лимит 5 подписок. Удалите одну через /my.',
+    sub_deleted: 'Подписка удалена.',
+    btn_delete: 'Удалить',
+    btn_exact: 'Именно эта точка',
+    btn_custom: 'Своё значение',
   },
   kk: {
     disclaimer: 'Бұл 112 алмастырушы емес. Қауіп төнгенде 112-ге қоңырау шалыңыз.',
     start: 'Сәлеметсіз бе! Мен «СтепьСигнал»-мын. Өрт жақын болып, жел оны сізге қарай апарса, хабарлаймын.',
-    help: 'Командтар: /start, /search, /my, /map, /coords, /lang, /stats, /about, /stop',
+    help: 'Командтар: /search, /location, /coords, /my, /map, /lang, /stats, /about, /stop',
     about: '«СтепьСигнал» — 112-ге қосымша. Авторлар: Айтхожин Амир, Матвеев Артём. 2026, Қазақстан. MIT.',
     my_empty: 'Сізде әлі жазылым жоқ.',
     my_title: 'Жазылымдарыңыз ({count}):',
@@ -31,6 +48,23 @@ const TEXTS: Record<Language, Record<string, string>> = {
     language_saved: 'Тіл сақталды.',
     unknown: 'Команданы түсінбедім. /help жазыңыз.',
     map_link: 'Жазылымдардың интерактивті картасы: {url}',
+    search_prompt: 'Елді мекеннің атауын орыс немесе қазақ тілінде енгізіңіз:',
+    search_no_results: 'Ештеңе таппадым. /coords пайдаланыңыз.',
+    search_choose: '{count} нұсқа табылды. Орынды таңдаңыз:',
+    more_results: 'Алғашқы 10 сәйкестік көрсетілді.',
+    coords_prompt: 'Ендік пен ұзындықты енгізіңіз, мысалы: 50.12 71.43',
+    coords_invalid: 'Екі сан керек: ендік (-90…90) және ұзындық (-180…180).',
+    place_choose: 'Жазылу үшін орынды таңдаңыз:',
+    exact_point: 'Дәл осы нүкте',
+    radius_prompt: '«{name}» үшін радиус (әдетте {default} км):',
+    radius_custom_prompt: '10 мен 50 км аралығындағы бүтін сан енгізіңіз:',
+    radius_invalid: 'Радиус 10 мен 50 км аралығындағы бүтін сан.',
+    subscribed: 'Дайын! «{name}», радиус {radius} км.',
+    limit_reached: '5 жазылым лимиті. /my арқылы бірін өшіріңіз.',
+    sub_deleted: 'Жазылым жойылды.',
+    btn_delete: 'Жою',
+    btn_exact: 'Дәл осы нүкте',
+    btn_custom: 'Өз мәні',
   },
 };
 
@@ -38,7 +72,11 @@ export function langFromTelegram(code?: string): Language {
   return code?.toLowerCase().startsWith('kk') ? 'kk' : 'ru';
 }
 
-export function t(language: Language, key: string, params: Record<string, string | number> = {}): string {
+export function t(
+  language: Language,
+  key: string,
+  params: Record<string, string | number> = {},
+): string {
   let text = TEXTS[language][key] ?? TEXTS.ru[key] ?? key;
   for (const [name, value] of Object.entries(params)) {
     text = text.replaceAll(`{${name}}`, String(value));
