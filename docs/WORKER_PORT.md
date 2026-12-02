@@ -8,7 +8,8 @@
 - [ ] Этап 2: поиск мест, подписки, радиус, лимит 5
 - [x] Этап 3: FIRMS, Cron Triggers, погода, правила угрозы (нужен `FIRMS_MAP_KEY`)
 - [x] Этап 4: Mini App на Worker + D1 (карта, список, удаление, initData)
-- [ ] Этап 5: деплой, webhook, меню, мониторинг
+- [x] Этап 5: деплой, webhook, меню, мониторинг, проверка D1
+- Fly.io больше не используется: Telegram webhook смотрит на Worker.
 
 ## Этап 1: что уже есть
 
@@ -67,6 +68,19 @@ curl https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/health
 ```
 
 Ожидаемо: `{"ok":true}`.
+
+## Финальная проверка
+
+- Worker: `https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/health` → `{"ok":true}`
+- Cron: `*/20 * * * *`
+- D1: 16 764 пункта, пользователи и подписки создаются через бота.
+- `getWebhookInfo`: `pending_update_count: 0`, ошибок нет.
+- Секреты заданы: `BOT_TOKEN`, `WEBHOOK_SECRET`, `FIRMS_MAP_KEY`.
+- Mini App открывается через синюю кнопку Menu и `/map`.
+
+Если Fly-приложение ещё существует — удали его в Fly Dashboard, чтобы не платить за него:
+App → Settings → Delete app. Наш `fly` CLI в этом сеансе не запускается, поэтому удаление
+остаётся за тобой.
 
 ## Почему webhook, а не polling
 
