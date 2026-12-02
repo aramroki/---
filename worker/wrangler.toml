@@ -1,5 +1,5 @@
 # СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
-name = "stepsignal-bot"
+name = "divine-grass-5d04zeryon"
 main = "src/index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = true
@@ -10,6 +10,7 @@ database_name = "stepsignal"
 database_id = "PLACEHOLDER_D1_ID"
 
 [vars]
+MINIAPP_URL = "https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/"
 DEFAULT_RADIUS_KM = "25"
 MAX_SUBSCRIPTIONS = "5"
 NIGHT_START_HOUR = "22"

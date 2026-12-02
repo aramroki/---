@@ -40,6 +40,8 @@ npx wrangler d1 create stepsignal
 ```
 
 Скопируй `database_id` из вывода в `wrangler.toml` вместо `PLACEHOLDER_D1_ID`.
+Имя Worker уже выставлено в `divine-grass-5d04zeryon` — деплой заменит текущий
+«Hello World» на этом же адресе.
 
 ```bash
 npx wrangler d1 execute stepsignal --file=schema.sql --remote
@@ -54,14 +56,14 @@ npx wrangler deploy
 После деплоя Telegram нужно сообщить адрес вебхука:
 
 ```bash
-curl -F "url=https://stepsignal-bot.<твой-subdomain>.workers.dev/webhook/СЕКРЕТ" \
+curl -F "url=https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/webhook/СЕКРЕТ" \
   https://api.telegram.org/bot<BOT_TOKEN>/setWebhook
 ```
 
 Проверка:
 
 ```bash
-curl https://stepsignal-bot.<твой-subdomain>.workers.dev/health
+curl https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/health
 ```
 
 Ожидаемо: `{"ok":true}`.
