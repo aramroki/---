@@ -1,0 +1,18 @@
+# СтепьСигнал © 2026 Айтхожин Амир, Матвеев Артём.
+name = "stepsignal-bot"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stepsignal"
+database_id = "PLACEHOLDER_D1_ID"
+
+[vars]
+DEFAULT_RADIUS_KM = "25"
+MAX_SUBSCRIPTIONS = "5"
+NIGHT_START_HOUR = "22"
+NIGHT_END_HOUR = "7"
+FIRMS_BUFFER_KM = "120"
+POLL_MINUTES = "20"

@@ -1,0 +1,24 @@
+{
+  "name": "stepsignal-worker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StepSignal на Cloudflare Workers + D1 + Telegram webhook",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^24.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.7.0",
+    "wrangler": "^4.170.0"
+  },
+  "authors": [
+    "Aitkhozhin Amir",
+    "Matveev Artem"
+  ],
+  "license": "MIT"
+}
