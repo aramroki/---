@@ -67,6 +67,7 @@ async def run_bot(settings: Settings, *, start_web: bool = False) -> None:
         )
         web_server = uvicorn.Server(config)
         web_task = asyncio.create_task(web_server.serve(), name="miniapp-web")
+        LOG.info("Mini App запущен на порту 8080")
     dispatcher = Dispatcher(storage=MemoryStorage())
     dispatcher.update.middleware(DependenciesMiddleware(repo, translators, settings))
     dispatcher.include_router(router)
