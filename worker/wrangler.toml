@@ -7,7 +7,7 @@ workers_dev = true
 [[d1_databases]]
 binding = "DB"
 database_name = "stepsignal"
-database_id = "PLACEHOLDER_D1_ID"
+database_id = "e7e89b33-75b3-4a80-ac8a-f45c96ff104f"
 
 [vars]
 MINIAPP_URL = "https://divine-grass-5d04zeryon.aramrokofficial.workers.dev/"
