@@ -15,7 +15,18 @@ async function sign(params: Record<string, string>): Promise<string> {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([key, value]) => `${key}=${value}`)
     .join('\n');
-  const secret = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TOKEN));
+  const tokenKey = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(TOKEN),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const secret = await crypto.subtle.sign(
+    'HMAC',
+    tokenKey,
+    new TextEncoder().encode('WebAppData'),
+  );
   const key = await crypto.subtle.importKey('raw', secret, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(check));
   const query = new URLSearchParams(params);
