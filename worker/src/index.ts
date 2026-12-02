@@ -16,16 +16,27 @@ import {
 } from './db';
 import { langFromTelegram, note, t } from './i18n';
 import { placeKeyboard, radiusKeyboard, subscriptionsKeyboard } from './keyboards';
+import { MINIAPP_HTML } from './miniapp_html';
 import { runPoll } from './poll';
 import { nearestPlaces, parseCoordinates, parseRadius, searchPlaces } from './places';
 import { callTelegram, commandMenu, sendMessage } from './telegram';
 import type { Env, Language, MessageUpdate, Place } from './types';
+import { validateInitData } from './webapp';
 
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+async function apiUser(request: Request, env: Env): Promise<{ id: number; language_code?: string }> {
+  const initData = request.headers.get('X-Telegram-Init-Data') || '';
+  try {
+    return await validateInitData(initData, env.BOT_TOKEN);
+  } catch {
+    throw new Error('invalid initData');
+  }
 }
 
 async function answer(env: Env, chatId: number, language: Language, text: string): Promise<void> {
@@ -311,6 +322,40 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/health') return json({ ok: true });
+
+    if (url.pathname === '/') {
+      return new Response(MINIAPP_HTML, {
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (url.pathname === '/api/subscriptions' && request.method === 'GET') {
+      try {
+        const user = await apiUser(request, env);
+        const rows = (await env.DB.prepare(
+          'SELECT id, name, lat, lon, radius_km FROM subscriptions WHERE chat_id = ? ORDER BY id',
+        )
+          .bind(user.id)
+          .all<{ id: number; name: string; lat: number; lon: number; radius_km: number }>()).results;
+        return json({
+          language: user.language_code === 'kk' ? 'kk' : 'ru',
+          subscriptions: rows,
+        });
+      } catch {
+        return json({ error: 'unauthorized' }, 401);
+      }
+    }
+
+    const deleteMatch = url.pathname.match(/^\/api\/subscriptions\/(\d+)\/delete$/);
+    if (deleteMatch && request.method === 'POST') {
+      try {
+        const user = await apiUser(request, env);
+        const ok = await deleteSubscription(env, user.id, Number(deleteMatch[1]));
+        return json({ ok });
+      } catch {
+        return json({ error: 'unauthorized' }, 401);
+      }
+    }
 
     const expectedPath = `/webhook/${env.WEBHOOK_SECRET}`;
     if (url.pathname !== expectedPath || request.method !== 'POST') {
