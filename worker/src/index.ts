@@ -91,26 +91,49 @@ async function showStats(env: Env, chatId: number, language: Language): Promise<
     `SELECT place, candidates, alerts, suppressed_night, suppressed_wind,
             false_alarms, misses, median_delay_h FROM backtest_summary ORDER BY place`,
   ).all<SummaryRow>()).results;
-  if (!rows.length) {
-    await answer(env, chatId, language, t(language, 'stats_no_data'));
-    return;
+
+  const lines: string[] = [];
+  if (rows.length) {
+    lines.push(t(language, 'stats_title'));
+    for (const row of rows) {
+      lines.push(
+        t(language, 'stats_line', {
+          place: row.place,
+          c: row.candidates,
+          a: row.alerts,
+          n: row.suppressed_night,
+          w: row.suppressed_wind,
+          f: row.false_alarms === null ? '—' : row.false_alarms,
+          m: row.misses === null ? '—' : row.misses,
+          d: row.median_delay_h === null ? '—' : row.median_delay_h.toFixed(2),
+        }),
+      );
+    }
+    lines.push(t(language, 'stats_note'));
+  } else {
+    lines.push(t(language, 'stats_no_data'));
   }
-  const lines = [t(language, 'stats_title')];
-  for (const row of rows) {
-    lines.push(
-      t(language, 'stats_line', {
-        place: row.place,
-        c: row.candidates,
-        a: row.alerts,
-        n: row.suppressed_night,
-        w: row.suppressed_wind,
-        f: row.false_alarms === null ? '—' : row.false_alarms,
-        m: row.misses === null ? '—' : row.misses,
-        d: row.median_delay_h === null ? '—' : row.median_delay_h.toFixed(2),
-      }),
-    );
-  }
-  lines.push(t(language, 'stats_note'));
+
+  const today = (await env.DB.prepare(
+    "SELECT COUNT(*) AS n FROM alerts WHERE date(sent_at) = date('now')",
+  ).first()) as { n: number } | null;
+  const total = (await env.DB.prepare('SELECT COUNT(*) AS n FROM alerts').first()) as
+    | { n: number }
+    | null;
+  const places = (await env.DB.prepare(
+    'SELECT place_name, COUNT(*) AS n FROM alerts GROUP BY place_name ORDER BY n DESC LIMIT 5',
+  ).all<{ place_name: string; n: number }>()).results;
+
+  lines.push(t(language, 'stats_live'));
+  lines.push(
+    t(language, 'stats_live_line', {
+      today: today?.n ?? 0,
+      total: total?.n ?? 0,
+      places: places.length
+        ? places.map((item) => `${item.place_name}: ${item.n}`).join(', ')
+        : '—',
+    }),
+  );
   await answer(env, chatId, language, lines.join('\n'));
 }
 
