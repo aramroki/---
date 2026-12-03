@@ -421,6 +421,24 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/fires' && request.method === 'GET') {
+      try {
+        await apiUser(request, env);
+        const fires = (await env.DB.prepare(
+          `SELECT cluster_id, lat, lon, max_frp, size, acquired_at
+           FROM fire_clusters
+           WHERE acquired_at >= datetime('now', '-1 day')
+           ORDER BY acquired_at DESC LIMIT 100`,
+        ).all()).results;
+        return json({ fires });
+      } catch (error) {
+        return json(
+          { error: error instanceof Error ? error.message : 'unauthorized' },
+          401,
+        );
+      }
+    }
+
     const deleteMatch = url.pathname.match(/^\/api\/subscriptions\/(\d+)\/delete$/);
     if (deleteMatch && request.method === 'POST') {
       try {

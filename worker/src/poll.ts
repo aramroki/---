@@ -90,6 +90,24 @@ export async function runPoll(env: Env): Promise<number> {
   if (!env.FIRMS_MAP_KEY || env.FIRMS_MAP_KEY.includes('PLACEHOLDER')) return 0;
   const clusters = await fetchClusters(env);
   if (!clusters.length) return 0;
+  // Сохраняем свежие кластеры для карты Mini App (живые очаги).
+  for (const cluster of clusters.slice(0, 100)) {
+    await env.DB.prepare(
+      `INSERT OR REPLACE INTO fire_clusters
+       (cluster_id, lat, lon, max_frp, size, acquired_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, datetime('now'))`,
+    )
+      .bind(
+        cluster.id,
+        cluster.lat,
+        cluster.lon,
+        cluster.maxFrp,
+        cluster.points.length,
+        cluster.acquiredUtc.toISOString(),
+      )
+      .run();
+  }
+
   const subscriptions = await allSubscriptions(env);
   if (!subscriptions.length) return 0;
 

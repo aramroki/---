@@ -47,6 +47,16 @@ CREATE TABLE IF NOT EXISTS industrial_sources (
   description TEXT
 );
 
+CREATE TABLE IF NOT EXISTS fire_clusters (
+  cluster_id TEXT PRIMARY KEY,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  max_frp REAL,
+  size INTEGER NOT NULL,
+  acquired_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS pilot_places (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
