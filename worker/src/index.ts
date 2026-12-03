@@ -18,6 +18,7 @@ import { langFromTelegram, note, t } from './i18n';
 import { placeKeyboard, radiusKeyboard, subscriptionsKeyboard } from './keyboards';
 import { MINIAPP_HTML } from './miniapp_html';
 import { runPoll } from './poll';
+import { runBacktest } from './stats';
 import { nearestPlaces, parseCoordinates, parseRadius, searchPlaces } from './places';
 import { callTelegram, commandMenu, sendMessage } from './telegram';
 import type { Env, Language, MessageUpdate, Place } from './types';
@@ -74,6 +75,45 @@ function asPlace(value: unknown): Place | null {
   };
 }
 
+interface SummaryRow {
+  place: string;
+  candidates: number;
+  alerts: number;
+  suppressed_night: number;
+  suppressed_wind: number;
+  false_alarms: number | null;
+  misses: number | null;
+  median_delay_h: number | null;
+}
+
+async function showStats(env: Env, chatId: number, language: Language): Promise<void> {
+  const rows = (await env.DB.prepare(
+    `SELECT place, candidates, alerts, suppressed_night, suppressed_wind,
+            false_alarms, misses, median_delay_h FROM backtest_summary ORDER BY place`,
+  ).all<SummaryRow>()).results;
+  if (!rows.length) {
+    await answer(env, chatId, language, t(language, 'stats_no_data'));
+    return;
+  }
+  const lines = [t(language, 'stats_title')];
+  for (const row of rows) {
+    lines.push(
+      t(language, 'stats_line', {
+        place: row.place,
+        c: row.candidates,
+        a: row.alerts,
+        n: row.suppressed_night,
+        w: row.suppressed_wind,
+        f: row.false_alarms === null ? '—' : row.false_alarms,
+        m: row.misses === null ? '—' : row.misses,
+        d: row.median_delay_h === null ? '—' : row.median_delay_h.toFixed(2),
+      }),
+    );
+  }
+  lines.push(t(language, 'stats_note'));
+  await answer(env, chatId, language, lines.join('\n'));
+}
+
 async function showMy(env: Env, chatId: number, language: Language): Promise<void> {
   const items = await listSubscriptions(env, chatId);
   if (!items.length) {
@@ -128,7 +168,14 @@ async function handleCommand(
       await answer(env, chatId, language, t(language, 'about'));
       break;
     case 'stats':
-      await answer(env, chatId, language, t(language, 'stats_no_data'));
+      await showStats(env, chatId, language);
+      break;
+    case 'backtest':
+      const admins = (env.ADMIN_CHAT_ID ?? '').split(',').filter(Boolean);
+      if (admins.includes(String(chatId))) {
+        const count = await runBacktest(env);
+        await answer(env, chatId, language, `Backtest: ${count}`);
+      }
       break;
     case 'my':
       await showMy(env, chatId, language);

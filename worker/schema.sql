@@ -47,6 +47,53 @@ CREATE TABLE IF NOT EXISTS industrial_sources (
   description TEXT
 );
 
+CREATE TABLE IF NOT EXISTS pilot_places (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  region TEXT,
+  district TEXT,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  radius_km REAL NOT NULL DEFAULT 25
+);
+
+CREATE TABLE IF NOT EXISTS archive_fires (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  lat REAL NOT NULL,
+  lon REAL NOT NULL,
+  acq_date TEXT NOT NULL,
+  acq_time TEXT NOT NULL,
+  satellite TEXT,
+  frp REAL,
+  hotspot_type INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_archive_time ON archive_fires(acq_date, acq_time);
+
+CREATE TABLE IF NOT EXISTS ground_truth (
+  cluster_id TEXT NOT NULL,
+  place TEXT NOT NULL,
+  actual_threat INTEGER NOT NULL,
+  observed_hours REAL,
+  PRIMARY KEY (cluster_id, place)
+);
+
+CREATE TABLE IF NOT EXISTS backtest_summary (
+  scope TEXT NOT NULL,
+  place TEXT NOT NULL,
+  candidates INTEGER NOT NULL,
+  alerts INTEGER NOT NULL,
+  suppressed_night INTEGER NOT NULL,
+  suppressed_wind INTEGER NOT NULL,
+  suppressed_industrial INTEGER NOT NULL,
+  suppressed_no_weather INTEGER NOT NULL,
+  false_alarms INTEGER,
+  misses INTEGER,
+  median_delay_h REAL,
+  time_error_h REAL,
+  note TEXT,
+  PRIMARY KEY (scope, place)
+);
+
 CREATE TABLE IF NOT EXISTS settlements (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL,

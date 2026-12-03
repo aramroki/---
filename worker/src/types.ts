@@ -5,6 +5,7 @@ export interface Env {
   DB: D1Database;
   BOT_TOKEN: string;
   WEBHOOK_SECRET: string;
+  ADMIN_CHAT_ID?: string;
   MINIAPP_URL?: string;
   FIRMS_MAP_KEY?: string;
   FIRMS_BUFFER_KM?: string;
