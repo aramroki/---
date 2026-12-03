@@ -69,7 +69,7 @@ if (tg && tg.colorScheme === 'dark' && !theme.card_color) {
 
 var LABELS = {
   ru: { map:'Карта подписок', radius:'радиус', empty:'Подписок нет. Добавьте место через /search.', all:'Все подписки', del:'Удалить', km:'км', refresh:'Обновить', fire:'Пожар', frp:'мощность', ok:'Готово', confirm:'Удалить эту подписку?' },
-  kk: { map:'Жазылым картасы', radius:'радиус', empty:'Жазылым жоқ. /search арқылы орын қосыңыз.', all:'Барлық жазылымдар', del:'Жою', km:'км', refresh:'Жаңарту', fire:'Өрт', frp:'қуаттылық', ok:'Дайын', confirm:'Бұл жазылымды жою ма?'
+  kk: { map:'Жазылым картасы', radius:'радиус', empty:'Жазылым жоқ. /search арқылы орын қосыңыз.', all:'Барлық жазылымдар', del:'Жою', km:'км', refresh:'Жаңарту', fire:'Өрт', frp:'қуаттылық', ok:'Дайын', confirm:'Бұл жазылымды жою ма?' }
 };
 function haptic() { if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light'); }
 function toast(message) {
